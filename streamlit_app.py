@@ -195,20 +195,29 @@ st.markdown(
 # ---------------------------------------------------------
 # 5. CARGA Y PREPARACIÓN DE DATOS
 # ---------------------------------------------------------
+def read_csv_safe(path):
+    for enc in ("utf-8-sig", "cp1252", "latin1"):
+        try:
+            return pd.read_csv(
+                path,
+                sep=";",
+                na_values=["-"],
+                encoding=enc,
+            )
+        except UnicodeDecodeError:
+            continue
+    return pd.read_csv(
+        path,
+        sep=";",
+        na_values=["-"],
+        encoding="latin1",
+        encoding_errors="replace",
+    )
+
 @st.cache_data
 def load_data():
-    df_bio = pd.read_csv(
-        "Detallado_Equipo_Biomedico.csv",
-        sep=";",
-        na_values=["-"],
-        encoding="utf-8-sig",
-    )
-    df_est = pd.read_csv(
-        "Detalle_Equipo_Estados.csv",
-        sep=";",
-        na_values=["-"],
-        encoding="utf-8-sig",
-    )
+    df_bio = read_csv_safe("Detallado_Equipo_Biomedico.csv")
+    df_est = read_csv_safe("Detalle_Equipo_Estados.csv")
 
     for col in ["Clinica", "Sede", "Servicio", "Equipo", "Marca", "Modelo", "Serial", "Estado"]:
         if col in df_bio.columns:
